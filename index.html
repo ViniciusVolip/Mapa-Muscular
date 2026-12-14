@@ -62,6 +62,7 @@ summary{cursor:pointer;color:var(--muted);margin:6px 0}
 .base{fill:#f3f3f3;stroke:#d4d4d4;stroke-width:1.5}
 *{box-shadow:none!important}.stage,.ex,.item,.anim,.nav{border:1px solid var(--line)}.block{border:1px solid var(--line)}.up{border:1px solid var(--line)}
 .mini{border:1px solid var(--line)}.tag{font-weight:600}.nav .on{background:var(--sunk)}
+.frames{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.fth{position:relative;flex:0 0 84px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px}.fth.on{border:2px solid #111;padding:1px}.fth svg{width:100%;display:block}.fth b{position:absolute;top:3px;left:4px;font-size:11px;background:#111;color:#fff;border-radius:4px;padding:0 5px}.bcap{min-height:3.4em;font-weight:500;margin:8px 0}
 </style></head><body>
 <main id="view"></main>
 <nav class="nav" aria-label="Seções"><button data-tab="mapa">Mapa</button><button data-tab="lista">Exercícios</button><button data-tab="treino">Treino<i id="badge"></i></button><button data-tab="planos">Planos</button><button data-tab="tatame">Tatame</button><button data-tab="hist">Progresso</button></nav>
@@ -175,6 +176,12 @@ const DR=[
 ["sprawl","solo",1,"Sprawl (defesa de queda)","3 × 10",["Em pé, na base de luta.","Jogue as pernas para trás e o quadril em direção ao chão.","Volte rápido para a base."],"Aterrisse com o quadril e não bata os joelhos no chão."],
 ["armsolo","solo",2,"Quadril do armlock (solo)","3 × 8 por lado",["Deitado de lado, imagine o braço do parceiro entre suas pernas.","Eleve o quadril em direção ao teto, com os joelhos juntos.","Volte e repita para os dois lados."],"Movimentos lentos, sem forçar a lombar."],
 ["queda","solo",1,"Quedas (ukemi)","2 × 8 por lado",["Deitado de lado, bata o antebraço no chão com o queixo no peito.","Suba a altura aos poucos: de joelhos, agachado e depois em pé.","Caia relaxado, batendo o braço no chão."],"Evite apoiar a mão ou o cotovelo para amortecer a queda."],
+["granby","solo",2,"Granby (giro de ombros)","3 × 45 s",["Deitado, apoie o alto das costas e os ombros no chão, com o queixo no peito.","Gire sobre os ombros de um lado para o outro, levando os joelhos para o lado do giro, como se recuperasse a guarda.","Mantenha o ritmo contínuo e alterne os lados."],"Nunca apoie o topo da cabeça nem o pescoço no chão."],
+["sitlev","solo",1,"Sit-up e levantada técnica","3 × 45 s",["Deitado, sente rápido e apoie uma mão atrás do corpo.","Eleve o quadril, mantendo a outra mão protegendo o rosto.","Recue a perna de apoio até ficar em base sólida, volte a deitar e repita."],"A mão livre fica sempre na frente do rosto."],
+["pontecam","solo",1,"Ponte alternada com camarão","3 × 45 s",["Faça a ponte, elevando bem o quadril sobre os calcanhares.","Caia de lado e emende o camarão, criando o ângulo para colocar o joelho como escudo.","Alterne o lado a cada repetição."],"O peso fica nos ombros, nunca na cabeça."],
+["bn1","boneco",2,"Toreada, joelho na barriga e troca de base","3 × 1 min",["Controle as pernas do boneco e limpe-as para um lado.","Entre com o joelho na barriga, apoiando o peso na ponta do pé de trás, com o joelho fora do chão.","Troque de lado, mantendo o peito em contato com o boneco."],"Mantenha o peito pesando no boneco e troque sem pular."],
+["bn2","boneco",2,"Montada, armlock e triângulo","3 × 1 min",["Na montada, suba os joelhos até as axilas do boneco.","Isole um braço e gire para o armlock.","Se o braço escapar, feche o triângulo a partir da montada."],"Gire com controle e mantenha o quadril firme."],
+["bn3","boneco",2,"Costas, estrangulamento e armlock das costas","3 × 1 min",["Fixe os ganchos e o cinto de segurança (seat belt).","Encaixe o estrangulamento e simule a defesa do oponente.","Ao simular a defesa, ajuste a perna sobre o rosto do boneco e vá para o armlock das costas."],"Qualidade antes de velocidade: acelere só quando o movimento sair limpo."],
 ["armfech","dupla",1,"Armlock da guarda fechada","3 × 8 por lado, parceiro sem resistência",["Quebre a postura e controle o punho do parceiro.","Suba o quadril, feche a perna sobre as costas dele e leve o braço ao seu peito.","Com os joelhos juntos, eleve o quadril devagar."],"O parceiro bate cedo. Aplique devagar e solte ao primeiro toque."],
 ["tesoura","dupla",1,"Raspagem de tesoura","3 × 8 por lado",["Da guarda fechada, abra a guarda e controle manga e gola.","Coloque uma perna na frente e outra atrás, formando uma tesoura.","Corte as pernas e suba por cima do parceiro."],"Mantenha as mãos nos controles para não cair para trás."],
 ["fugamont","dupla",1,"Fuga da montada (upa e camarão)","3 × 6 por lado",["Prenda o braço e a perna do mesmo lado do parceiro.","Faça a ponte e role para o lado preso.","Aproveite o espaço e recupere a guarda."],"Faça a ponte devagar nos primeiros treinos."],
@@ -251,6 +258,11 @@ const BJJR=[
 ["Força BJJ B · Pernas, quadril e core",[["goblet",3,10],["afundo",3,10],["stiffhalt",3,10],["ponte",3,15],["elevpernas",3,12],["russo",3,20]]],
 ["Força BJJ C · Empurrar e ombros",[["flexao",3,12],["suphalter",3,10],["desenv",3,10],["lateral",3,12],["banco",3,12],["superman",3,12]]]
 ];
+
+// rotinas guiadas: blocos de [exercícios] × séries de trabalho/descanso (segundos)
+const TR=[{id:"azul1",name:"Fluidez da faixa azul",desc:"Transições e mobilidade, 3 a 4 vezes por semana",blocks:[
+ {n:"Bloco 1 · Mobilidade e reposição (solo)",work:45,rest:15,sets:3,items:["granby","sitlev","pontecam"]},
+ {n:"Bloco 2 · Transições (boneco)",work:60,rest:20,sets:3,items:["bn1","bn2","bn3"]}]}];
 // ---------- boneco animado (desenhos próprios) ----------
 // pose: [cabeça, ombro, cotovelo, mão, quadril, joelho, pé, cotovelo2, mão2, joelho2, pé2]  chão em y=140
 function P(s){return s.split(" ").map(p=>p?p.split(",").map(Number):null)}
@@ -300,6 +312,29 @@ flexora:["44,92 60,100 56,118 42,118 106,104 136,106 166,106","44,92 60,100 56,1
 nordico:["100,44 100,62 108,82 120,96 102,102 106,138 140,138","52,90 66,100 54,118 54,136 94,122 106,138 140,138"],
 empurrafrente:["90,34 90,52 68,60 56,78 90,92 100,116 108,140 . . 80,116 70,140","90,34 90,52 114,64 138,66 90,92 100,116 108,140 . . 80,116 70,140"]
 };
+Object.assign(MV,{
+ponte_j:["40,132 56,134 72,138 88,138 104,134 128,112 140,140","42,128 58,130 74,136 90,138 104,98 128,98 140,140"],
+camarao:["40,132 56,134 72,138 88,138 104,134 128,112 140,140","44,128 60,130 74,136 90,138 100,118 124,104 120,140"],
+pontecam:["42,128 58,130 74,136 90,138 104,98 128,98 140,140","44,128 60,130 74,136 90,138 100,118 124,104 120,140"],
+granby:["40,132 56,134 72,138 88,138 104,128 126,108 120,138","50,120 62,126 74,136 88,138 80,96 104,80 128,98"],
+sitlev:["40,132 56,134 72,138 88,138 104,134 128,112 140,140","72,96 78,112 92,124 92,138 104,134 128,112 140,140"],
+levantada_j:["72,96 78,112 92,124 92,138 104,134 128,112 140,140","84,48 88,66 102,80 110,96 98,96 116,118 106,140"],
+rolamento:["84,48 88,66 102,80 110,96 98,96 116,118 106,140","80,112 90,124 100,134 106,138 120,120 104,108 96,134"],
+sentar:["50,100 66,106 64,126 62,140 108,100 120,120 134,140","60,98 76,110 70,128 66,140 104,134 124,118 146,140"],
+sprawl:[stand,"46,116 64,122 70,140 80,140 112,130 138,136 162,140"],
+armsolo:["40,132 56,134 72,138 88,138 104,134 112,104 126,86","40,132 56,134 72,138 88,138 104,118 124,92 134,70"],
+queda:[stand,"40,132 56,134 76,132 96,138 104,134 128,112 140,140"],
+entrada:[stand,"72,76 80,92 98,106 112,122 104,106 124,118 150,140 . . 96,124 90,140"],
+bn1:["86,50 88,68 100,90 108,110 98,96 108,120 104,140","92,56 96,74 112,92 124,110 106,100 122,112 108,140","boneco"],
+bn2:["124,70 122,86 136,102 146,120 124,118 104,112 96,140","116,76 118,92 108,100 100,86 124,118 104,112 96,140","boneco"],
+bn3:["110,76 112,92 126,96 142,102 130,122 108,112 100,138","120,84 122,100 134,104 144,98 136,124 112,114 104,138","boneco"],
+borb:["100,70 100,88 108,110 112,128 100,132 128,128 112,140","130,100 122,108 130,126 138,134 100,132 128,128 112,140"],
+gato:["50,112 66,108 66,124 66,140 108,114 108,140 130,140","54,124 66,104 66,124 66,140 108,102 108,140 130,140"],
+crian:["50,112 66,108 66,124 66,140 108,114 108,140 130,140","52,126 70,122 54,136 40,138 104,128 100,138 120,140"],
+livro:["44,128 60,130 84,128 108,128 104,134 126,118 134,140","44,128 60,130 62,108 60,90 104,134 126,118 134,140"],
+isq:["40,132 56,134 72,138 88,138 104,134 112,100 120,70","40,132 56,134 72,138 88,138 104,134 116,92 126,60"],
+pesc:[stand,"112,36 100,52 102,74 104,96 100,92 101,116 100,140"]
+});
 const POSES={};for(const k in MV)POSES[k]={a:P(MV[k][0].replace(/ \./g," ")),b:P(MV[k][1].replace(/ \./g," ")),x:MV[k][2]};
 const lerp=(a,b,t)=>a&&b?[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]:(a||b);
 function figure(ex,t,dir){
@@ -315,6 +350,7 @@ function figure(ex,t,dir){
  if(x==="banco2")o+=R(92,98,26,12)+R(104,108,8,36);
  if(x==="assento")o+=R(66,112,40,9)+R(80,120,8,24);
  if(x==="caixa")o+=R(52,103,30,42);
+ if(x==="boneco")o+=R(108,126,80,16)+`<circle cx="186" cy="124" r="8" fill="#e5e5e5"/>`;
  if(x==="barraalta")o+=L([[60,21],[150,21]],"#999",5);
  if(x==="caboalto")o+=L([[160,8],w],"#999",2)+R(156,4,10,141);
  if(x==="cabomeio")o+=L([[176,56],w],"#999",2)+R(174,40,10,105);
@@ -348,7 +384,7 @@ const state={tab:"mapa",side:"f",mus:null,eq:[],fav:false,sec2:false,lv:0,q:"",o
 const TIMED={prancha:"Segundos",latprancha:"Segundos",copenhague:"Segundos",pendura:"Segundos",corda:"Segundos",mountain:"Segundos",fazendeiro:"Metros"};
 const unit=id=>TIMED[id]||"Reps";
 const WD=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
-const empty=()=>({bjj:{belt:1,mastered:[],leaks:[],logs:[]},prof:null,plan:[],name:"",fav:[],hist:[],rout:[],week:["","","","","","",""]});
+const empty=()=>({bjj:{belt:2,stripes:1,mastered:[],leaks:[],logs:[]},prof:null,plan:[],name:"",fav:[],hist:[],rout:[],week:["","","","","","",""]});
 let D=empty();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)D=clean(r)}catch(e){}
 function clean(r){const ok=id=>EX.some(x=>x.id===id),arr=v=>Array.isArray(v)?v:[],n=(v,d,max=999)=>Math.min(max,Math.max(0,Number.isFinite(+v)?+v:d));
@@ -359,7 +395,7 @@ function clean(r){const ok=id=>EX.some(x=>x.id===id),arr=v=>Array.isArray(v)?v:[
  const q=r.prof&&typeof r.prof==="object"?r.prof:null;
  const prof=q?{age:Math.round(Math.min(100,Math.max(13,+q.age||25))),maxlv:[1,2,3].includes(q.maxlv)?q.maxlv:2,goal:["forca","hip","res"].includes(q.goal)?q.goal:"hip",days:[2,3,4,5,6].includes(q.days)?q.days:3,mins:[20,40,60].includes(q.mins)?q.mins:40,prio:["eq","sup","inf"].includes(q.prio)?q.prio:"eq",split:[0,1,2].includes(q.split)?q.split:0,gear:arr(q.gear).filter(g=>EQ[g])}:null;
  const bq=r.bjj&&typeof r.bjj==="object"?r.bjj:{};
- const bjj={belt:[1,2,3].includes(+bq.belt)?+bq.belt:1,mastered:[...new Set(arr(bq.mastered).filter(id=>TECH.some(t=>t[0]===id)))],
+ const bjj={belt:[1,2,3].includes(+bq.belt)?+bq.belt:2,stripes:[0,1,2,3,4].includes(+bq.stripes)?+bq.stripes:(bq.belt?0:1),mastered:[...new Set(arr(bq.mastered).filter(id=>TECH.some(t=>t[0]===id)))],
   leaks:arr(bq.leaks).slice(0,30).map(l=>({t:String((l&&l.t)||"").slice(0,80),done:!!(l&&l.done)})).filter(l=>l.t),
   logs:arr(bq.logs).slice(-400).filter(h=>h&&/^\d{4}-\d\d-\d\d$/.test(h.d)).map(h=>({d:h.d,type:TYPES[h.type]?h.type:"aula",min:n(h.min,60,600)||60,rpe:Math.min(5,Math.max(1,Math.round(n(h.rpe,3,5))||3)),focus:String(h.focus||"").slice(0,60),notes:String(h.notes||"").slice(0,300),subs:n(h.subs,0,99),taps:n(h.taps,0,99),drills:arr(h.drills).filter(id=>DR.some(x=>x[0]===id))}))};
  return{bjj,prof,
@@ -615,19 +651,19 @@ function bDiario(){
  <h2>Histórico</h2>${L.length?L.map((h,i)=>({h,i})).reverse().slice(0,20).map(({h,i})=>`<article class="item"><b>${dmy(h.d)} · ${TYPES[h.type]}</b> · ${h.min} min · ${RPE[h.rpe]}${h.subs||h.taps?` · ${h.subs} fin. / ${h.taps} bat.`:""}${h.focus?`<p class="muted">Foco: ${esc(h.focus)}</p>`:""}${h.drills.length?`<p class="muted">Drills: ${h.drills.map(id=>esc(dnm(id))).join(", ")}</p>`:""}${h.notes?`<p>${esc(h.notes)}</p>`:""}<button class="chip" data-b="logd|${i}">${B.confirm==="log"+i?"Confirmar exclusão":"Excluir"}</button></article>`).join(""):`<p class="empty">Nenhum treino de tatame registrado.</p>`}`}
 function bDrills(){
  const l=DRO.filter(d=>(B.dmode==="todos"||d.m===B.dmode)&&(!B.dlv||d.lv===B.dlv));
- return `<div class="row">${[["todos","Todos"],["solo","Solo"],["dupla","Com parceiro"]].map(([v,t])=>bchip("dmode",v,t,B.dmode===v)).join("")}</div><div class="row">${[[0,"Qualquer nível"],[1,"Iniciante"],[2,"Intermediário"]].map(([v,t])=>bchip("dlv",v,t,B.dlv===v)).join("")}</div>
- ${l.map(d=>`<article class="item"><header><button class="link" data-b="dopen|${d.id}" aria-expanded="${B.dopen===d.id}">${d.n}</button><small class="pill">${d.m==="solo"?"Solo":"Parceiro"}</small></header><p class="muted">${d.dose}</p>
- ${B.dopen===d.id?`<ol>${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol><div class="block cream"><b>Atenção</b><p>${d.tip}</p></div><button class="btn${B.draft.includes(d.id)?" ghost":""}" data-b="dadd|${d.id}">${B.draft.includes(d.id)?"No diário de hoje ✓":"Adicionar ao diário"}</button>`:""}</article>`).join("")}`}
+ return `<div class="row">${[["todos","Todos"],["solo","Solo"],["boneco","Com boneco"],["dupla","Com parceiro"]].map(([v,t])=>bchip("dmode",v,t,B.dmode===v)).join("")}</div><div class="row">${[[0,"Qualquer nível"],[1,"Iniciante"],[2,"Intermediário"]].map(([v,t])=>bchip("dlv",v,t,B.dlv===v)).join("")}</div>
+ ${l.map(d=>`<article class="item"><header><button class="link" data-b="dopen|${d.id}" aria-expanded="${B.dopen===d.id}">${d.n}</button><small class="pill">${{solo:"Solo",boneco:"Boneco",dupla:"Parceiro"}[d.m]}</small></header><p class="muted">${d.dose}</p>
+ ${B.dopen===d.id?`${bview(d.id)}<ol>${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol><div class="block cream"><b>Atenção</b><p>${d.tip}</p></div><button class="btn${B.draft.includes(d.id)?" ghost":""}" data-b="dadd|${d.id}">${B.draft.includes(d.id)?"No diário de hoje ✓":"Adicionar ao diário"}</button>`:""}</article>`).join("")}`}
 function bTec(){
  const belt=bj().belt,inB=TECH.filter(t=>t[1]===belt),done=inB.filter(t=>bj().mastered.includes(t[0])).length,list=inB.filter(t=>!B.tcat||t[2]===B.tcat);
- return `<p class="muted">Sua faixa</p><div class="row">${[1,2,3].map(n=>bchip("belt",n,BELT[n],belt===n)).join("")}</div>
+ return `<p class="muted">Sua faixa</p><div class="row">${[1,2,3].map(n=>bchip("belt",n,BELT[n],belt===n)).join("")}</div><p class="muted">Graus</p><div class="row">${[0,1,2,3,4].map(n=>bchip("stripe",n,String(n),bj().stripes===n)).join("")}</div>
  <div class="progress" role="progressbar" aria-valuenow="${done}" aria-valuemax="${inB.length}"><i style="width:${done/inB.length*100}%"></i></div><p class="muted">${done} de ${inB.length} técnicas dominadas</p>
  <div class="row">${bchip("tcat","","Todas",!B.tcat)}${CATS.map(c=>bchip("tcat",c,c,B.tcat===c)).join("")}</div>
  ${list.map(t=>{const on=bj().mastered.includes(t[0]);return `<article class="item"><header><b>${t[3]}</b><small class="pill">${t[2]}</small></header><p class="muted">${t[4]}</p><button class="chip${on?" on":""}" data-b="mast|${t[0]}" aria-pressed="${on}">${on?"Dominada ✓":"Marcar como dominada"}</button></article>`}).join("")}
  <p class="note">Cada escola tem seu currículo. Use a lista como guia de estudo e siga a orientação do seu professor.</p>`}
 function bCorpo(){
  return `<h2>Aquecimento (8 a 10 min)</h2><div class="item">${WARM.map(([id,t])=>`<div class="day"><button class="link" data-b="godrill|${id}">${esc(dnm(id))}</button><span>${t}</span></div>`).join("")}</div>
- <h2>Mobilidade</h2>${MOB.map(m=>`<article class="item"><header><button class="link" data-b="mopen|${m[0]}" aria-expanded="${B.mopen===m[0]}">${m[1]}</button><small class="pill">${m[2]}</small></header><p class="muted">${m[3]}</p>${B.mopen===m[0]?`<p>${m[4]}</p>`:""}</article>`).join("")}
+ <h2>Mobilidade</h2>${MOB.map(m=>`<article class="item"><header><button class="link" data-b="mopen|${m[0]}" aria-expanded="${B.mopen===m[0]}">${m[1]}</button><small class="pill">${m[2]}</small></header><p class="muted">${m[3]}</p>${B.mopen===m[0]?`${bfig(m[0])}<p>${m[4]}</p>`:""}</article>`).join("")}
  <h2>Força para jiu-jitsu</h2><div class="block mint"><b>Rotinas prontas</b><p>Três treinos de musculação voltados ao tatame. Elas vão para Planos, onde você pode carregar e ajustar.</p><button class="btn" data-b="addr|1">Adicionar as 3 rotinas</button></div>
  ${BJJS.map(([id,w])=>`<article class="item"><button class="link" data-open="${id}">${byId(id).n}</button><p class="muted">${w}</p></article>`).join("")}`}
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
@@ -637,7 +673,7 @@ function bTimer(){const t=B.tm,run=t.phase!=="idle"&&t.phase!=="done",len=t.min*
  <div class="row">${[["Rola 5 × 5 + 1 min",5,5,0,60],["Drill 6 × 3 + 30 s",6,3,0,30],["Competição 1 × 6",1,6,0,0],["Condicionamento 8 × 1 + 20 s",8,1,0,20]].map(p=>`<button class="chip" data-b="tmp|${p.slice(1).join(",")}">${p[0]}</button>`).join("")}</div>
  <div class="form"><label>Rounds<input type="number" inputmode="numeric" min="1" max="30" data-f="tm.rounds" value="${t.rounds}"></label><label>Descanso (s)<input type="number" inputmode="numeric" min="0" max="300" data-f="tm.rest" value="${t.rest}"></label><label>Round (min)<input type="number" inputmode="numeric" min="0" max="30" data-f="tm.min" value="${t.min}"></label><label>Round (seg)<input type="number" inputmode="numeric" min="0" max="59" data-f="tm.sec" value="${t.sec}"></label></div>
  <p class="note">Mantenha a tela ligada. Se o celular bloquear, o aviso sonoro pode atrasar.</p>`}
-V.tatame=()=>`<h1>Tatame</h1><div class="chips">${[["diario","Diário"],["drills","Drills"],["tecnicas","Técnicas"],["corpo","Corpo"],["timer","Timer"]].map(([k,l])=>bchip("sec",k,l,B.sec===k)).join("")}</div>${{diario:bDiario,drills:bDrills,tecnicas:bTec,corpo:bCorpo,timer:bTimer}[B.sec]()}<p class="note">Complemento ao treino com seu professor. Bata cedo e solte ao primeiro toque. Em caso de dor, pare.</p>`;
+V.tatame=()=>`<h1>Tatame</h1>${RUN.on&&B.sec!=="rotinas"?`<div class="block"><b>Rotina em andamento</b><button class="btn" data-b="sec|rotinas">Voltar à rotina</button></div>`:""}<div class="chips">${[["diario","Diário"],["rotinas","Rotinas"],["drills","Drills"],["tecnicas","Técnicas"],["corpo","Corpo"],["timer","Timer"]].map(([k,l])=>bchip("sec",k,l,B.sec===k)).join("")}</div>${{diario:bDiario,rotinas:bRot,drills:bDrills,tecnicas:bTec,corpo:bCorpo,timer:bTimer}[B.sec]()}<p class="note">Complemento ao treino com seu professor. Bata cedo e solte ao primeiro toque. Em caso de dor, pare.</p>`;
 // ---------- timer de rounds ----------
 let btIv=0;const rlen=()=>B.tm.min*60+B.tm.sec;
 function tmStart(){const t=B.tm;try{ac=ac||new AudioContext();ac.resume()}catch(e){}
@@ -668,6 +704,9 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-b]");if
  else if(a==="leaka"){const t=B.leak.trim().slice(0,80);if(!t||L.leaks.length>=30)return toast(t?"Limite de 30 pontos":"Escreva o ponto a corrigir");L.leaks.push({t,done:false});B.leak="";save()}
  else if(a==="leakt"){const l=L.leaks[+v];if(l){l.done=!l.done;save()}}
  else if(a==="leakd"){L.leaks.splice(+v,1);save()}
+ else if(a==="fpl"){const s=bst(v);s.play=!s.play}
+ else if(a==="fgo"){const[id,d]=v.split(":"),s=bst(id),n=frames(id).length;s.play=false;s.i=(s.i+ +d+n)%n}
+ else if(a==="fth"){const[id,i]=v.split(":"),s=bst(id);s.play=false;s.i=+i}
  else if(a==="dmode")B.dmode=v;
  else if(a==="dlv")B.dlv=+v;
  else if(a==="dopen")B.dopen=B.dopen===v?"":v;
@@ -675,6 +714,12 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-b]");if
  else if(a==="godrill"){B.sec="drills";B.dopen=v}
  else if(a==="mopen")B.mopen=B.mopen===v?"":v;
  else if(a==="belt"){L.belt=+v;save()}
+ else if(a==="stripe"){L.stripes=+v;save()}
+ else if(a==="rrun")return runStart(v)
+ else if(a==="rpause"){if(RUN.paused){RUN.end=Date.now()+RUN.left*1000;RUN.paused=false;clearInterval(rIv);rIv=setInterval(runTick,250)}else{RUN.left=(RUN.end-Date.now())/1000;RUN.paused=true;clearInterval(rIv)}}
+ else if(a==="rskip"){RUN.i++;if(RUN.i>=RUN.steps.length){RUN.done=true;clearInterval(rIv)}else{RUN.end=Date.now()+RUN.steps[RUN.i].d*1000;RUN.paused=false;if(!rIv)rIv=setInterval(runTick,250)}}
+ else if(a==="rstop"){clearInterval(rIv);RUN.on=false}
+ else if(a==="rlog"){const r=RUN.r,tot=Math.round(runTotal(r)/60);B.form.type="drill";B.form.min=Math.max(5,tot);B.form.focus=r.name;B.draft=[...new Set(r.blocks.flatMap(x=>x.items))];B.form.d="";B.sec="diario";clearInterval(rIv);RUN.on=false}
  else if(a==="tcat")B.tcat=v;
  else if(a==="mast"){const i=L.mastered.indexOf(v);i<0?L.mastered.push(v):L.mastered.splice(i,1);save()}
  else if(a==="addr"){let n=0;BJJR.forEach(([name,it])=>{if(!D.rout.some(r=>r.name===name)){D.rout.push({id:newId(),name,auto:false,items:it.map(([id,s,r])=>({id,s,r,kg:0}))});n++}});save();return toast(n?`${n} rotina(s) adicionada(s) em Planos`:"Essas rotinas já estão em Planos")}
@@ -685,6 +730,78 @@ document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset
 document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.f;if(!k||!k.startsWith("tm."))return;const t=B.tm,key=k.slice(3);
  if(t.phase==="idle"||t.phase==="done"){t[key]=+e.target.value;tmFix();e.target.value=t[key];const el=$("#btime");if(el)el.textContent=fmt(rlen())}
  else{e.target.value=t[key];toast("Zere o timer para mudar os valores")}});
+
+// ---------- rotinas guiadas ----------
+const RUN={on:false,r:null,steps:[],i:0,end:0,paused:false,left:0,done:false};let rIv=0;
+function trSteps(r){const o=[];r.blocks.forEach(b=>b.items.forEach(id=>{for(let s=1;s<=b.sets;s++){o.push({t:"w",id,b:b.n,s,of:b.sets,d:b.work});if(b.rest>0)o.push({t:"r",id,b:b.n,s,of:b.sets,d:b.rest})}}));while(o.length&&o[o.length-1].t==="r")o.pop();return o}
+const runTotal=r=>trSteps(r).reduce((a,x)=>a+x.d,0);
+function runStart(id){const r=TR.find(x=>x.id===id);if(!r)return;try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+ Object.assign(RUN,{on:true,done:false,r,steps:trSteps(r),i:0,paused:false});RUN.end=Date.now()+RUN.steps[0].d*1000;clearInterval(rIv);rIv=setInterval(runTick,250);render();scrollTo(0,0)}
+function runTick(){if(!RUN.on||RUN.paused||RUN.done){clearInterval(rIv);return}let ch=false;
+ while(Date.now()>=RUN.end&&!RUN.done){RUN.i++;if(RUN.i>=RUN.steps.length){RUN.done=true;ch=true;break}RUN.end+=RUN.steps[RUN.i].d*1000;ch=true}
+ if(ch){beep();if(RUN.done)clearInterval(rIv);if(state.tab==="tatame"&&B.sec==="rotinas")render()}
+ else{const el=$("#rtime");if(el)el.textContent=fmt((RUN.end-Date.now())/1000)}}
+function bRot(){
+ if(RUN.on){const st=RUN.steps[Math.min(RUN.i,RUN.steps.length-1)],nx=RUN.steps.slice(RUN.i+1).find(x=>x.t==="w");
+  if(RUN.done)return `<div class="block mint"><h2>Rotina concluída</h2><p>${esc(RUN.r.name)} · ${Math.round(runTotal(RUN.r)/60)} min</p><button class="btn" data-b="rlog|1">Registrar no diário</button><button class="btn ghost" data-b="rstop|1">Fechar</button></div>`;
+  const rest=st.t==="r",left=RUN.paused?RUN.left:(RUN.end-Date.now())/1000,d=DRO.find(x=>x.id===(rest&&nx?nx.id:st.id));
+  return `<p class="muted">${esc(st.b)}</p><div class="block ${rest?"cream":"mint"}" role="timer"><p class="muted" style="text-align:center">${rest?"Descanso":"Trabalho"} · série ${st.s} de ${st.of}</p><h2 style="text-align:center">${esc(dnm(st.id))}</h2><div class="tmbig" id="rtime">${fmt(left)}</div>
+  <div class="wbtns"><button class="btn" data-b="rpause|1">${RUN.paused?"Continuar":"Pausar"}</button><button class="btn ghost" data-b="rskip|1">Pular</button></div></div>
+  ${nx&&nx.id!==st.id?`<p class="muted">Próximo: ${esc(dnm(nx.id))}</p>`:""}${d?`<article class="item"><b>${esc(d.n)}</b>${bview(d.id)}<ol>${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol><p class="muted">${esc(d.tip)}</p></article>`:""}
+  <button class="btn ghost" data-b="rstop|1">Encerrar rotina</button>`}
+ return `<p class="muted">Faixa ${BELT[bj().belt].toLowerCase()}, ${bj().stripes} ${bj().stripes===1?"grau":"graus"}</p>`+TR.map(r=>{const tot=Math.round(runTotal(r)/60);return `<article class="item"><h2>${esc(r.name)}</h2><p class="muted">${esc(r.desc)} · cerca de ${tot} min</p>${r.blocks.map(b=>`<p><b>${esc(b.n)}</b><br><span class="muted">${b.sets} × ${b.work} s de trabalho, ${b.rest} s de descanso</span></p><ol>${b.items.map(id=>`<li><button class="link" data-b="godrill|${id}">${esc(dnm(id))}</button></li>`).join("")}</ol>`).join("")}<button class="btn" data-b="rrun|${r.id}">Iniciar rotina guiada</button></article>`}).join("")+`<p class="note">Rotina baseada nas orientações que você recebeu. O cronômetro avisa a troca de série, de exercício e o descanso. Mantenha a tela ligada.</p>`}
+
+// ---------- animação dos drills e da mobilidade ----------
+const AM={camarao:"camarao",ponte:"ponte_j",levantada:"levantada_j",rolamento:"rolamento",sentar:"sentar",sprawl:"sprawl",armsolo:"armsolo",queda:"queda",granby:"granby",sitlev:"sitlev",pontecam:"pontecam",bn1:"bn1",bn2:"bn2",bn3:"bn3",armfech:"armsolo",tesoura:"armsolo",fugamont:"ponte_j",fuga100:"camarao",passjoelho:"bn1",fluxo:"bn2",pegadas:"entrada",single:"entrada",posicional:"bn1",flow:"bn2",triangulo:"bn2",costas:"bn3",
+ borb:"borb",pombo:"borb",n9090:"borb",agprof:"agachamento",torn:"afundo",gato:"gato",livro:"livro",ombro:"frontal",punho:"punho",isq:"isq",crian:"crian",pesc:"pesc"};
+const bfig=id=>AM[id]?`<div class="anim"><svg class="bfig" data-mv="${AM[id]}" viewBox="0 0 200 155" role="img" aria-label="Animação esquemática do movimento"></svg></div>`:"";
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function loop(ts){const t=RM?1:(1-Math.cos(ts/2400*Math.PI*2))/2;document.querySelectorAll("svg.bfig").forEach(s=>{s.innerHTML=figure({mv:s.dataset.mv,eq:""},t)});requestAnimationFrame(loop)})(0);
+
+// ---------- quadro a quadro ----------
+// quadro: {c:legenda, m:"pose própria", o:"pose do oponente/boneco", x:"boneco"}; poses no formato do boneco animado
+const FR={
+bn1:[{c:"Em pé, segure as pernas do boneco pelos joelhos.",m:"40,60 46,78 66,96 86,112 46,104 52,124 48,140",o:"176,132 160,134 148,138 138,138 112,134 92,112 82,140",x:"boneco"},
+ {c:"Dê um passo lateral e leve as pernas do boneco para o chão, de lado.",m:"62,56 66,74 78,92 90,112 68,102 78,122 74,140",o:"176,132 160,134 148,138 138,138 112,134 94,126 96,140",x:"boneco"},
+ {c:"Entre com o joelho na barriga, peito pesando e a outra perna firme no chão.",m:"96,60 104,78 118,94 134,110 94,104 128,120 108,130 . . 84,120 78,140",o:"176,132 160,134 148,138 138,138 112,134 94,126 96,140",x:"boneco"},
+ {c:"Troque o joelho de apoio sem pular, mantendo o peito em contato.",m:"100,60 108,78 122,94 136,108 98,104 120,122 96,138 . . 140,118 150,140",o:"176,132 160,134 148,138 138,138 112,134 94,126 96,140",x:"boneco"}],
+bn2:[{c:"Monte no boneco, com os joelhos junto às costelas e as mãos na gola.",m:"150,68 148,86 160,100 170,120 134,114 142,128 124,140",o:"176,132 160,134 148,138 138,138 112,134 92,112 82,140",x:"boneco"},
+ {c:"Isole um dos braços e incline o peito à frente.",m:"160,76 154,92 166,106 172,122 130,114 142,128 124,140",o:"176,132 160,134 166,114 160,96 112,134 92,112 82,140",x:"boneco"},
+ {c:"Gire e sente para trás, com o braço do boneco preso ao seu peito (armlock).",m:"126,68 130,86 146,96 160,94 134,116 146,128 128,140",o:"176,132 160,134 166,114 160,94 112,134 92,112 82,140",x:"boneco"},
+ {c:"Se o braço escapar, feche as pernas em volta do pescoço e do braço (triângulo).",m:"120,92 126,108 140,116 156,122 140,128 168,114 182,128 . . 164,124 176,114",o:"176,132 160,134 150,128 140,120 112,134 92,112 82,140",x:"boneco"}],
+bn3:[{c:"Fixe os ganchos e o cinto de segurança no boneco.",m:"124,84 124,100 108,106 96,100 142,128 120,118 108,128",o:"100,80 104,98 98,116 90,126 112,128 90,124 80,140",x:"boneco"},
+ {c:"Passe o braço por baixo do queixo e encaixe o estrangulamento.",m:"124,86 124,102 108,98 94,94 142,128 120,118 108,128",o:"100,80 104,98 98,116 90,126 112,128 90,124 80,140",x:"boneco"},
+ {c:"Simule a defesa: o boneco levanta a mão e você ajusta a pegada.",m:"126,86 126,102 110,98 96,92 142,128 120,118 108,128",o:"100,80 104,98 90,86 96,80 112,128 90,124 80,140",x:"boneco"},
+ {c:"Deite para trás e leve a perna ao rosto, indo para o armlock das costas.",m:"150,112 140,118 120,110 104,100 140,130 118,120 104,132",o:"90,86 98,104 92,92 100,80 112,128 90,124 80,140",x:"boneco"}]};
+const FRC={},BFR={};
+const bst=id=>BFR[id]||(BFR[id]={i:0,play:!RM});
+function frames(id){if(FRC[id])return FRC[id];
+ if(FR[id])return FRC[id]=FR[id];
+ const d=DRO.find(x=>x.id===id),mv=AM[id];if(!d||!mv)return null;
+ const ts=d.steps;return FRC[id]=ts.map((c,i)=>({c,mv,t:ts.length>1?i/(ts.length-1):0}))}
+function fpts(f){
+ const Q=z=>P(z.replace(/ \./g," "));if(f.m)return{m:Q(f.m),o:f.o?Q(f.o):null};
+ const p=POSES[f.mv],q=[];for(let i=0;i<11;i++)q[i]=lerp(p.a[i]||(i>8?p.a[i-4]:null),p.b[i]||(i>8?p.b[i-4]:null),f.t);return{m:q,o:null}}
+function draw(q,pal){const[h,s,e,w,hp,k,f,e2,w2,k2,f2]=q;
+ const L=(pts,c,wd=9)=>`<polyline points="${pts.map(v=>v.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ let o="";if(k2&&f2)o+=L([hp,k2,f2],pal[2]);if(e2&&w2)o+=L([s,e2,w2],pal[2],8);
+ return o+L([s,hp],pal[0],14)+L([hp,k,f],pal[0])+L([s,e,w],pal[1],8)+`<circle cx="${h[0]}" cy="${h[1]}" r="11" fill="${pal[0]}"/>`}
+const PM=["#111","#555","#aaa"],PO=["#c4c4c4","#d4d4d4","#e2e2e2"];
+function frameSVG(f,m2,o2){const x=fpts(f),mm=m2||x.m,oo=o2||x.o;
+ return `<line x1="10" y1="145" x2="190" y2="145" stroke="#e5e5e5" stroke-width="4" stroke-linecap="round"/>`+(oo?draw(oo,PO):"")+draw(mm,PM)}
+const mixp=(a,b,u)=>a.map((v,i)=>lerp(v,b[i],u));
+function bview(id){const fr=frames(id);if(!fr)return bfig(id);const s=bst(id);
+ return `<div class="anim"><svg class="bfr" data-id="${id}" viewBox="0 0 200 155" role="img" aria-label="Sequência de posições"></svg></div><p class="bcap" data-id="${id}" aria-live="polite"></p>
+ <div class="row"><button class="chip" data-b="fpl|${id}">${s.play?"Pausar":"Animar"}</button><button class="chip" data-b="fgo|${id}:-1">Anterior</button><button class="chip" data-b="fgo|${id}:1">Próximo</button></div>
+ <div class="frames">${fr.map((f,i)=>`<button class="fth${!s.play&&s.i===i?" on":""}" data-b="fth|${id}:${i}" aria-label="Quadro ${i+1}"><svg viewBox="0 0 200 155">${frameSVG(f)}${f.x==="boneco"?`<rect x="108" y="126" width="80" height="16" rx="4" fill="#e5e5e5" opacity=".0"/>`:""}</svg><b>${i+1}</b></button>`).join("")}</div>`}
+(function lp2(ts){document.querySelectorAll("svg.bfr").forEach(sv=>{const id=sv.dataset.id,fr=frames(id),s=bst(id);if(!fr)return;const n=fr.length;let a,b,u,ci;
+ if(s.play){const pos=(ts/2400)%n;a=Math.floor(pos);const fr2=pos-a;u=fr2<.4?0:(fr2-.4)/.6;u=u*u*(3-2*u);b=(a+1)%n;ci=u>.5?b:a}else{a=b=s.i;u=0;ci=s.i}
+ const A=fpts(fr[a]),Bp=fpts(fr[b]);const m=mixp(A.m,Bp.m,u),o=A.o&&Bp.o?mixp(A.o,Bp.o,u):(A.o||Bp.o);
+ sv.innerHTML=frameSVG(fr[a],m,o)+(fr[ci].x==="boneco"?"":"");
+ const cp=document.querySelector(`.bcap[data-id="${id}"]`);if(cp){const tx=`Passo ${ci+1} de ${n}: ${fr[ci].c}`;if(cp.textContent!==tx)cp.textContent=tx}
+ const pb=document.querySelector(`[data-b="fpl|${id}"]`);if(pb){const l=s.play?"Pausar":"Animar";if(pb.textContent!==l)pb.textContent=l}
+ document.querySelectorAll(`[data-b^="fth|${id}:"]`).forEach((bt,i)=>bt.classList.toggle("on",!s.play&&s.i===i))
+ });requestAnimationFrame(lp2)})(0);
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
