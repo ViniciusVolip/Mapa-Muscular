@@ -63,6 +63,8 @@ summary{cursor:pointer;color:var(--muted);margin:6px 0}
 *{box-shadow:none!important}.stage,.ex,.item,.anim,.nav{border:1px solid var(--line)}.block{border:1px solid var(--line)}.up{border:1px solid var(--line)}
 .mini{border:1px solid var(--line)}.tag{font-weight:600}.nav .on{background:var(--sunk)}
 .frames{display:flex;gap:6px;overflow-x:auto;padding:8px 0}.fth{position:relative;flex:0 0 84px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px}.fth.on{border:2px solid #111;padding:1px}.fth svg{width:100%;display:block}.fth b{position:absolute;top:3px;left:4px;font-size:11px;background:#111;color:#fff;border-radius:4px;padding:0 5px}.bcap{min-height:3.4em;font-weight:500;margin:8px 0}
+.edl{display:block;margin:14px 0;font-weight:600}.edl input{display:block;width:100%;margin-top:6px;font-weight:400}#edsv{width:100%;max-height:340px;display:block}
+canvas.b3d{width:100%;height:320px;display:block;border-radius:16px;touch-action:none}canvas.b3t{width:100%;height:64px;display:block;border-radius:6px}
 </style></head><body>
 <main id="view"></main>
 <nav class="nav" aria-label="Seções"><button data-tab="mapa">Mapa</button><button data-tab="lista">Exercícios</button><button data-tab="treino">Treino<i id="badge"></i></button><button data-tab="planos">Planos</button><button data-tab="tatame">Tatame</button><button data-tab="hist">Progresso</button></nav>
@@ -384,7 +386,7 @@ const state={tab:"mapa",side:"f",mus:null,eq:[],fav:false,sec2:false,lv:0,q:"",o
 const TIMED={prancha:"Segundos",latprancha:"Segundos",copenhague:"Segundos",pendura:"Segundos",corda:"Segundos",mountain:"Segundos",fazendeiro:"Metros"};
 const unit=id=>TIMED[id]||"Reps";
 const WD=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
-const empty=()=>({bjj:{belt:2,stripes:1,mastered:[],leaks:[],logs:[]},prof:null,plan:[],name:"",fav:[],hist:[],rout:[],week:["","","","","","",""]});
+const empty=()=>({bjj:{belt:2,stripes:1,mastered:[],leaks:[],logs:[],poses:{}},prof:null,plan:[],name:"",fav:[],hist:[],rout:[],week:["","","","","","",""]});
 let D=empty();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r)D=clean(r)}catch(e){}
 function clean(r){const ok=id=>EX.some(x=>x.id===id),arr=v=>Array.isArray(v)?v:[],n=(v,d,max=999)=>Math.min(max,Math.max(0,Number.isFinite(+v)?+v:d));
@@ -395,7 +397,9 @@ function clean(r){const ok=id=>EX.some(x=>x.id===id),arr=v=>Array.isArray(v)?v:[
  const q=r.prof&&typeof r.prof==="object"?r.prof:null;
  const prof=q?{age:Math.round(Math.min(100,Math.max(13,+q.age||25))),maxlv:[1,2,3].includes(q.maxlv)?q.maxlv:2,goal:["forca","hip","res"].includes(q.goal)?q.goal:"hip",days:[2,3,4,5,6].includes(q.days)?q.days:3,mins:[20,40,60].includes(q.mins)?q.mins:40,prio:["eq","sup","inf"].includes(q.prio)?q.prio:"eq",split:[0,1,2].includes(q.split)?q.split:0,gear:arr(q.gear).filter(g=>EQ[g])}:null;
  const bq=r.bjj&&typeof r.bjj==="object"?r.bjj:{};
- const bjj={belt:[1,2,3].includes(+bq.belt)?+bq.belt:2,stripes:[0,1,2,3,4].includes(+bq.stripes)?+bq.stripes:(bq.belt?0:1),mastered:[...new Set(arr(bq.mastered).filter(id=>TECH.some(t=>t[0]===id)))],
+ const pz=v=>Array.isArray(v)&&v.length===11&&v.every(q=>Array.isArray(q)&&q.length===2&&isFinite(q[0])&&isFinite(q[1]))?v.map(q=>[Math.round(Math.min(200,Math.max(0,+q[0]))),Math.round(Math.min(155,Math.max(0,+q[1])))]):null;
+ const poses={};if(bq.poses&&typeof bq.poses==="object")for(const id of Object.keys(bq.poses).slice(0,60)){if(!DR.some(x=>x[0]===id)||!Array.isArray(bq.poses[id]))continue;const fl=bq.poses[id].slice(0,12).map(f=>f&&pz(f.m)?{c:String(f.c||"").slice(0,140),m:pz(f.m),o:pz(f.o)}:null).filter(Boolean);if(fl.length)poses[id]=fl}
+ const bjj={poses,belt:[1,2,3].includes(+bq.belt)?+bq.belt:2,stripes:[0,1,2,3,4].includes(+bq.stripes)?+bq.stripes:(bq.belt?0:1),mastered:[...new Set(arr(bq.mastered).filter(id=>TECH.some(t=>t[0]===id)))],
   leaks:arr(bq.leaks).slice(0,30).map(l=>({t:String((l&&l.t)||"").slice(0,80),done:!!(l&&l.done)})).filter(l=>l.t),
   logs:arr(bq.logs).slice(-400).filter(h=>h&&/^\d{4}-\d\d-\d\d$/.test(h.d)).map(h=>({d:h.d,type:TYPES[h.type]?h.type:"aula",min:n(h.min,60,600)||60,rpe:Math.min(5,Math.max(1,Math.round(n(h.rpe,3,5))||3)),focus:String(h.focus||"").slice(0,60),notes:String(h.notes||"").slice(0,300),subs:n(h.subs,0,99),taps:n(h.taps,0,99),drills:arr(h.drills).filter(id=>DR.some(x=>x[0]===id))}))};
  return{bjj,prof,
@@ -623,6 +627,57 @@ document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.day!==undefined){D.week[+t.dataset.day]=t.value;save()}
  if(t.dataset.k){const p=D.plan[+t.dataset.i],k=t.dataset.k;p[k]=Math.min(999,Math.max(k==="kg"?0:1,+t.value||0));if(k==="s"){p.s=Math.min(20,Math.round(p.s));p.log=p.log.slice(0,p.s)}t.value=p[k];save();if(k==="s")render()}});
 render();
+// ---------- boneco 3D (canvas, sem bibliotecas) ----------
+// cada figura: {p:quadril, u:direção do tronco, f:frente do peito, h:direção da cabeça (opcional),
+//  w:[{p:mão,e:direção do cotovelo},{...}], a:[{p:tornozelo,k:direção do joelho},{...}]}
+const V3={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+ cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len:a=>Math.hypot(a[0],a[1],a[2]),
+ nrm(a){const l=V3.len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]},lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]};
+function ik2(root,target,l1,l2,pole){let d=V3.sub(target,root),L=V3.len(d)||1e-6;const mx=l1+l2-1e-3,mn=Math.abs(l1-l2)+1e-3,Lc=Math.min(mx,Math.max(mn,L)),u=V3.mul(d,1/L);
+ const a=(l1*l1-l2*l2+Lc*Lc)/(2*Lc),h=Math.sqrt(Math.max(0,l1*l1-a*a));let pp=V3.sub(pole,V3.mul(u,V3.dot(pole,u)));if(V3.len(pp)<1e-4)pp=V3.cross(u,[0,1,0]);if(V3.len(pp)<1e-4)pp=[1,0,0];pp=V3.nrm(pp);
+ return{mid:V3.add(V3.add(root,V3.mul(u,a)),V3.mul(pp,h)),end:V3.add(root,V3.mul(u,Lc))}}
+const BD={pel:.48,neck:.08,head:.17,sh:.19,hip:.095,ua:.29,fa:.27,th:.43,sn:.41,ft:.17};
+function skeleton(F){const U=V3.nrm(F.u);let Fw=V3.sub(F.f,V3.mul(U,V3.dot(F.f,U)));Fw=V3.nrm(Fw);const S=V3.nrm(V3.cross(U,Fw)),P=F.p,C=V3.add(P,V3.mul(U,BD.pel)),N=V3.add(C,V3.mul(U,BD.neck)),Hd=V3.nrm(F.h||U),H=V3.add(N,V3.mul(Hd,BD.head));
+ const shs=[V3.add(V3.add(C,V3.mul(U,.03)),V3.mul(S,BD.sh)),V3.add(V3.add(C,V3.mul(U,.03)),V3.mul(S,-BD.sh))],hps=[V3.add(P,V3.mul(S,BD.hip)),V3.add(P,V3.mul(S,-BD.hip))];
+ const asg=(A,T)=>{const d=(i,j)=>V3.len(V3.sub(T[0].p,A[i]))+V3.len(V3.sub(T[1].p,A[j]));return d(0,1)<=d(1,0)?[0,1]:[1,0]};
+ const as=asg(shs,F.w),al=asg(hps,F.a);const arms=[],legs=[];
+ F.w.forEach((w,k)=>{const r=shs[as[k]],s=ik2(r,w.p,BD.ua,BD.fa,w.e||[0,-1,0]);arms.push({s:r,e:s.mid,w:s.end})});
+ F.a.forEach((a,k)=>{const r=hps[al[k]],s=ik2(r,a.p,BD.th,BD.sn,a.k||[0,0,1]);let sd=V3.nrm(V3.sub(s.end,s.mid)),fd=V3.sub(Fw,V3.mul(sd,V3.dot(Fw,sd)));if(V3.len(fd)<.2)fd=V3.sub(V3.nrm(V3.sub(s.mid,r)),V3.mul(sd,0));fd=V3.nrm(fd);legs.push({h:r,k:s.mid,a:s.end,t:V3.add(s.end,V3.mul(fd,BD.ft))})});
+ return{P,C,N,H,shs,hps,arms,legs}}
+function parts(sk,col){const o=[],B=(a,b,r)=>o.push({t:"c",a,b,r,col}),Sp=(c,r)=>o.push({t:"s",c,r,col});
+ B(sk.P,sk.C,.125);Sp(sk.P,.125);Sp(sk.C,.145);B(sk.shs[0],sk.shs[1],.06);B(sk.hps[0],sk.hps[1],.07);B(sk.C,sk.N,.05);Sp(sk.H,.115);
+ sk.arms.forEach(a=>{B(a.s,a.e,.05);B(a.e,a.w,.042);Sp(a.s,.055);Sp(a.e,.045);Sp(a.w,.05)});
+ sk.legs.forEach(l=>{B(l.h,l.k,.075);B(l.k,l.a,.06);Sp(l.k,.065);B(l.a,l.t,.04);Sp(l.a,.045)});return o}
+const COL={blue:["#7cc4ff","#2f8fe0","#1b5f9e"],white:["#ffffff","#e4e9f0","#9aa6b8"]};
+function camProj(cam,w,h){const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pit),sp=Math.sin(cam.pit),F=Math.min(w,h*1.15)*1.25;
+ return p=>{let x=p[0]-cam.c[0],y=p[1]-cam.c[1],z=p[2]-cam.c[2];let x1=x*cy-z*sy,z1=x*sy+z*cy;let y2=y*cp-z1*sp,z2=y*sp+z1*cp;z2+=cam.d;const k=F/z2;return[w/2+x1*k,h*.55-y2*k,z2,k]}}
+function draw3(cv,figs,cam){const dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth||300,H=cv.clientHeight||300;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#3f4b66");bg.addColorStop(1,"#56668a");g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const pr=camProj(cam,W,H);
+ g.strokeStyle="rgba(150,170,210,.35)";g.lineWidth=1;for(let i=-8;i<=8;i++){const a=i*.3;[[[a,0,-2.4],[a,0,2.4]],[[-2.4,0,a],[2.4,0,a]]].forEach(([p,q])=>{const A=pr(p),Bq=pr(q);g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(Bq[0],Bq[1]);g.stroke()})}
+ const all=[];figs.forEach(f=>{all.push(...parts(skeleton(f.f),f.col))});
+ g.lineCap="round";g.fillStyle="rgba(10,14,28,.28)";g.strokeStyle="rgba(10,14,28,.22)";
+ all.forEach(q=>{if(q.t==="c"){const a=pr([q.a[0],0,q.a[2]]),b=pr([q.b[0],0,q.b[2]]);g.lineWidth=q.r*2*a[3]*.9;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}else{const c=pr([q.c[0],0,q.c[2]]);g.beginPath();g.ellipse(c[0],c[1],q.r*c[3]*.9,q.r*c[3]*.9*.5,0,0,7);g.fill()}});
+ const items=all.map(q=>{const a=q.t==="c"?pr(q.a):pr(q.c),b=q.t==="c"?pr(q.b):a;q.A=a;q.B=b;q.z=(a[2]+b[2])/2-(q.t==="s"?q.r*.5:0);return q}).sort((x,y)=>y.z-x.z);
+ items.forEach(q=>{const[l,m,d]=COL[q.col];if(q.t==="s"){const c=q.A,r=q.r*c[3],gr=g.createRadialGradient(c[0]-r*.35,c[1]-r*.4,r*.1,c[0],c[1],r);gr.addColorStop(0,l);gr.addColorStop(.55,m);gr.addColorStop(1,d);g.fillStyle=gr;g.beginPath();g.arc(c[0],c[1],r,0,7);g.fill();return}
+  const a=q.A,b=q.B,w=q.r*2*((a[3]+b[3])/2);const seg=(wd,col,dx,dy)=>{g.strokeStyle=col;g.lineWidth=wd;g.beginPath();g.moveTo(a[0]+dx,a[1]+dy);g.lineTo(b[0]+dx,b[1]+dy);g.stroke()};
+  seg(w,d,0,0);seg(w*.86,m,-w*.05,-w*.07);seg(w*.5,l,-w*.14,-w*.2)})}
+function pose3(sp,t){/* interpola duas especificações de figura */return sp}
+const L3=(a,b,t)=>V3.lerp(a,b,t);
+function mixF(A,B,t){const o={p:L3(A.p,B.p,t),u:V3.nrm(L3(A.u,B.u,t)),f:V3.nrm(L3(A.f,B.f,t))};o.h=(A.h||B.h)?V3.nrm(L3(A.h||A.u,B.h||B.u,t)):null;o.w=A.w.map((w,i)=>({p:L3(w.p,B.w[i].p,t),e:L3(w.e||[0,-1,0],B.w[i].e||[0,-1,0],t)}));o.a=A.a.map((w,i)=>({p:L3(w.p,B.a[i].p,t),k:L3(w.k||[0,0,1],B.a[i].k||[0,0,1],t)}));return o}
+// sequências 3D (azul = você, branco = oponente/boneco). unidades em metros, y = altura
+const S3={
+bn2:{cam:{yaw:.55,pit:.35,d:2.7,c:[.35,.3,.15]},frames:[
+ {c:"Monte no boneco, com os joelhos junto às costelas e as mãos na gola.",
+  me:{p:[.3,.42,0],u:[.25,.97,0],f:[.97,-.25,0],h:[.5,.85,0],w:[{p:[.62,.3,.12],e:[0,-.5,1]},{p:[.62,.3,-.12],e:[0,-.5,-1]}],a:[{p:[-.05,.06,.3],k:[.1,-.3,1]},{p:[-.05,.06,-.3],k:[.1,-.3,-1]}]},
+  op:{p:[0,.12,0],u:[1,0,0],f:[0,1,0],w:[{p:[.56,.26,.3],e:[0,-.3,1]},{p:[.56,.26,-.3],e:[0,-.3,-1]}],a:[{p:[-.3,.04,.17],k:[0,1,.3]},{p:[-.3,.04,-.17],k:[0,1,-.3]}]}},
+ {c:"Isole um dos braços do boneco e puxe-o para cima, mantendo o quadril pesado.",
+  me:{p:[.3,.42,.1],u:[.2,.9,.35],f:[.95,-.2,.2],h:[.4,.8,.4],w:[{p:[.5,.64,.22],e:[0,-.2,1]},{p:[.52,.6,.18],e:[0,-.3,-1]}],a:[{p:[-.05,.06,.34],k:[.1,-.3,1]},{p:[-.05,.06,-.26],k:[.1,-.3,-1]}]},
+  op:{p:[0,.12,0],u:[1,0,0],f:[0,1,0],w:[{p:[.5,.66,.2],e:[0,0,1]},{p:[.56,.26,-.3],e:[0,-.3,-1]}],a:[{p:[-.3,.04,.17],k:[0,1,.3]},{p:[-.3,.04,-.17],k:[0,1,-.3]}]}},
+ {c:"Gire e deite para o lado, com o braço do boneco entre as suas pernas (armlock).",
+  me:{p:[.46,.1,.48],u:[0,.1,1],f:[0,1,0],h:[0,.4,1],w:[{p:[.5,.3,.7],e:[0,.5,1]},{p:[.44,.3,.7],e:[0,.5,-1]}],a:[{p:[.75,.34,-.05],k:[0,1,.5]},{p:[.3,.14,0],k:[-1,.5,0]}]},
+  op:{p:[0,.12,0],u:[1,0,0],f:[0,1,0],w:[{p:[.48,.24,.75],e:[0,1,0]},{p:[.35,.22,0],e:[0,.5,-1]}],a:[{p:[-.3,.04,.17],k:[0,1,.3]},{p:[-.3,.04,-.17],k:[0,1,-.3]}]}}]}
+};
 // ---------- Tatame (jiu-jitsu) ----------
 const B={sec:"diario",tcat:"",dmode:"todos",dlv:0,dopen:"",mopen:"",draft:[],form:{d:"",type:"aula",min:60,rpe:3,focus:"",notes:"",subs:0,taps:0},confirm:"",leak:"",tm:{rounds:5,min:5,sec:0,rest:60,phase:"idle",left:0,r:1,end:0,paused:false}};
 const bj=()=>D.bjj;
@@ -653,7 +708,7 @@ function bDrills(){
  const l=DRO.filter(d=>(B.dmode==="todos"||d.m===B.dmode)&&(!B.dlv||d.lv===B.dlv));
  return `<div class="row">${[["todos","Todos"],["solo","Solo"],["boneco","Com boneco"],["dupla","Com parceiro"]].map(([v,t])=>bchip("dmode",v,t,B.dmode===v)).join("")}</div><div class="row">${[[0,"Qualquer nível"],[1,"Iniciante"],[2,"Intermediário"]].map(([v,t])=>bchip("dlv",v,t,B.dlv===v)).join("")}</div>
  ${l.map(d=>`<article class="item"><header><button class="link" data-b="dopen|${d.id}" aria-expanded="${B.dopen===d.id}">${d.n}</button><small class="pill">${{solo:"Solo",boneco:"Boneco",dupla:"Parceiro"}[d.m]}</small></header><p class="muted">${d.dose}</p>
- ${B.dopen===d.id?`${bview(d.id)}<ol>${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol><div class="block cream"><b>Atenção</b><p>${d.tip}</p></div><button class="btn${B.draft.includes(d.id)?" ghost":""}" data-b="dadd|${d.id}">${B.draft.includes(d.id)?"No diário de hoje ✓":"Adicionar ao diário"}</button>`:""}</article>`).join("")}`}
+ ${B.dopen===d.id?`${bview(d.id)}<ol>${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol><div class="block cream"><b>Atenção</b><p>${d.tip}</p></div><div class="row"><a class="chip" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/results?search_query=${encodeURIComponent(d.n+" jiu jitsu")}">Ver no YouTube</a><a class="chip" target="_blank" rel="noopener noreferrer" href="https://br.pinterest.com/search/pins/?q=${encodeURIComponent(d.n+" jiu jitsu")}">Ver no Pinterest</a>${S3[d.id]?"":`<button class="chip" data-b="ped|${d.id}">Editar quadros</button>`}</div><button class="btn${B.draft.includes(d.id)?" ghost":""}" data-b="dadd|${d.id}">${B.draft.includes(d.id)?"No diário de hoje ✓":"Adicionar ao diário"}</button>`:""}</article>`).join("")}`}
 function bTec(){
  const belt=bj().belt,inB=TECH.filter(t=>t[1]===belt),done=inB.filter(t=>bj().mastered.includes(t[0])).length,list=inB.filter(t=>!B.tcat||t[2]===B.tcat);
  return `<p class="muted">Sua faixa</p><div class="row">${[1,2,3].map(n=>bchip("belt",n,BELT[n],belt===n)).join("")}</div><p class="muted">Graus</p><div class="row">${[0,1,2,3,4].map(n=>bchip("stripe",n,String(n),bj().stripes===n)).join("")}</div>
@@ -673,7 +728,7 @@ function bTimer(){const t=B.tm,run=t.phase!=="idle"&&t.phase!=="done",len=t.min*
  <div class="row">${[["Rola 5 × 5 + 1 min",5,5,0,60],["Drill 6 × 3 + 30 s",6,3,0,30],["Competição 1 × 6",1,6,0,0],["Condicionamento 8 × 1 + 20 s",8,1,0,20]].map(p=>`<button class="chip" data-b="tmp|${p.slice(1).join(",")}">${p[0]}</button>`).join("")}</div>
  <div class="form"><label>Rounds<input type="number" inputmode="numeric" min="1" max="30" data-f="tm.rounds" value="${t.rounds}"></label><label>Descanso (s)<input type="number" inputmode="numeric" min="0" max="300" data-f="tm.rest" value="${t.rest}"></label><label>Round (min)<input type="number" inputmode="numeric" min="0" max="30" data-f="tm.min" value="${t.min}"></label><label>Round (seg)<input type="number" inputmode="numeric" min="0" max="59" data-f="tm.sec" value="${t.sec}"></label></div>
  <p class="note">Mantenha a tela ligada. Se o celular bloquear, o aviso sonoro pode atrasar.</p>`}
-V.tatame=()=>`<h1>Tatame</h1>${RUN.on&&B.sec!=="rotinas"?`<div class="block"><b>Rotina em andamento</b><button class="btn" data-b="sec|rotinas">Voltar à rotina</button></div>`:""}<div class="chips">${[["diario","Diário"],["rotinas","Rotinas"],["drills","Drills"],["tecnicas","Técnicas"],["corpo","Corpo"],["timer","Timer"]].map(([k,l])=>bchip("sec",k,l,B.sec===k)).join("")}</div>${{diario:bDiario,rotinas:bRot,drills:bDrills,tecnicas:bTec,corpo:bCorpo,timer:bTimer}[B.sec]()}<p class="note">Complemento ao treino com seu professor. Bata cedo e solte ao primeiro toque. Em caso de dor, pare.</p>`;
+V.tatame=()=>`<h1>Tatame</h1>${RUN.on&&B.sec!=="rotinas"?`<div class="block"><b>Rotina em andamento</b><button class="btn" data-b="sec|rotinas">Voltar à rotina</button></div>`:""}<div class="chips">${[["diario","Diário"],["rotinas","Rotinas"],["drills","Drills"],["tecnicas","Técnicas"],["corpo","Corpo"],["timer","Timer"]].map(([k,l])=>bchip("sec",k,l,B.sec===k)).join("")}</div>${{diario:bDiario,rotinas:bRot,drills:bDrills,editor:bEditor,tecnicas:bTec,corpo:bCorpo,timer:bTimer}[B.sec]()}<p class="note">Complemento ao treino com seu professor. Bata cedo e solte ao primeiro toque. Em caso de dor, pare.</p>`;
 // ---------- timer de rounds ----------
 let btIv=0;const rlen=()=>B.tm.min*60+B.tm.sec;
 function tmStart(){const t=B.tm;try{ac=ac||new AudioContext();ac.resume()}catch(e){}
@@ -707,6 +762,14 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-b]");if
  else if(a==="fpl"){const s=bst(v);s.play=!s.play}
  else if(a==="fgo"){const[id,d]=v.split(":"),s=bst(id),n=frames(id).length;s.play=false;s.i=(s.i+ +d+n)%n}
  else if(a==="fth"){const[id,i]=v.split(":"),s=bst(id);s.play=false;s.i=+i}
+ else if(a==="ped"){B.sec="editor";ED.id=v;ED.i=0;ED.w="m";ED.alt=0;edInit(v);setTimeout(()=>scrollTo(0,0),0)}
+ else if(a==="eg"){ED.i=Math.min(Math.max(0,ED.i+ +v),edFr().length-1)}
+ else if(a==="ew")ED.w=v
+ else if(a==="eadd"){const f=edFr();if(f.length>=12)return toast("Máximo de 12 quadros");f.splice(ED.i+1,0,JSON.parse(JSON.stringify(f[ED.i])));ED.i++;save()}
+ else if(a==="edel"){const f=edFr();if(f.length<=1)return toast("Precisa ter ao menos 1 quadro");f.splice(ED.i,1);ED.i=Math.min(ED.i,f.length-1);save()}
+ else if(a==="ereset"){delete L.poses[ED.id];ED.i=0;edInit(ED.id);save()}
+ else if(a==="eopp"){const f=edFr()[ED.i];f.o=f.o?null:edDefO();ED.w=f.o?"o":"m";save()}
+ else if(a==="eback"){B.sec="drills";B.dopen=ED.id}
  else if(a==="dmode")B.dmode=v;
  else if(a==="dlv")B.dlv=+v;
  else if(a==="dopen")B.dopen=B.dopen===v?"":v;
@@ -726,8 +789,8 @@ document.addEventListener("click",ev=>{const el=ev.target.closest("[data-b]");if
  else if(a==="tm"){if(v==="start")return tmStart();if(v==="pause"){B.tm.left=(B.tm.end-Date.now())/1000;B.tm.paused=true;clearInterval(btIv)}if(v==="reset"){clearInterval(btIv);Object.assign(B.tm,{phase:"idle",paused:false,r:1})}}
  else if(a==="tmp"){const[r,m,s,rest]=v.split(",").map(Number);if(B.tm.phase!=="idle"&&B.tm.phase!=="done")return toast("Zere o timer para trocar o formato");Object.assign(B.tm,{rounds:r,min:m,sec:s,rest})}
  render()});
-document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.f;if(!k)return;if(k.startsWith("form."))B.form[k.slice(5)]=e.target.value;else if(k==="leak")B.leak=e.target.value});
-document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.f;if(!k||!k.startsWith("tm."))return;const t=B.tm,key=k.slice(3);
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.f;if(!k)return;if(k==="ecap"){const f=edFr()[ED.i];if(f){f.c=e.target.value.slice(0,140);save(true)}return}if(k==="eimgop"){ED.op=+e.target.value;const im=document.getElementById("edimg");if(im)im.setAttribute("opacity",ED.op);return}if(k.startsWith("form."))B.form[k.slice(5)]=e.target.value;else if(k==="leak")B.leak=e.target.value});
+document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.f;if(k==="eimg"){const fl=e.target.files&&e.target.files[0];if(fl&&/^image\//.test(fl.type)){if(ED.url)URL.revokeObjectURL(ED.url);ED.url=URL.createObjectURL(fl);render()}return}if(!k||!k.startsWith("tm."))return;const t=B.tm,key=k.slice(3);
  if(t.phase==="idle"||t.phase==="done"){t[key]=+e.target.value;tmFix();e.target.value=t[key];const el=$("#btime");if(el)el.textContent=fmt(rlen())}
  else{e.target.value=t[key];toast("Zere o timer para mudar os valores")}});
 
@@ -775,12 +838,12 @@ bn3:[{c:"Fixe os ganchos e o cinto de segurança no boneco.",m:"124,84 124,100 1
  {c:"Deite para trás e leve a perna ao rosto, indo para o armlock das costas.",m:"150,112 140,118 120,110 104,100 140,130 118,120 104,132",o:"90,86 98,104 92,92 100,80 112,128 90,124 80,140",x:"boneco"}]};
 const FRC={},BFR={};
 const bst=id=>BFR[id]||(BFR[id]={i:0,play:!RM});
-function frames(id){if(FRC[id])return FRC[id];
+function frames(id){if(S3[id])return S3[id].frames;const u=bj().poses&&bj().poses[id];if(u)return u;if(FRC[id])return FRC[id];
  if(FR[id])return FRC[id]=FR[id];
  const d=DRO.find(x=>x.id===id),mv=AM[id];if(!d||!mv)return null;
  const ts=d.steps;return FRC[id]=ts.map((c,i)=>({c,mv,t:ts.length>1?i/(ts.length-1):0}))}
 function fpts(f){
- const Q=z=>P(z.replace(/ \./g," "));if(f.m)return{m:Q(f.m),o:f.o?Q(f.o):null};
+ const Q=z=>Array.isArray(z)?z:P(z.replace(/ \./g," "));if(f.m)return{m:Q(f.m),o:f.o?Q(f.o):null};
  const p=POSES[f.mv],q=[];for(let i=0;i<11;i++)q[i]=lerp(p.a[i]||(i>8?p.a[i-4]:null),p.b[i]||(i>8?p.b[i-4]:null),f.t);return{m:q,o:null}}
 function draw(q,pal){const[h,s,e,w,hp,k,f,e2,w2,k2,f2]=q;
  const L=(pts,c,wd=9)=>`<polyline points="${pts.map(v=>v.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -790,7 +853,7 @@ const PM=["#111","#555","#aaa"],PO=["#c4c4c4","#d4d4d4","#e2e2e2"];
 function frameSVG(f,m2,o2){const x=fpts(f),mm=m2||x.m,oo=o2||x.o;
  return `<line x1="10" y1="145" x2="190" y2="145" stroke="#e5e5e5" stroke-width="4" stroke-linecap="round"/>`+(oo?draw(oo,PO):"")+draw(mm,PM)}
 const mixp=(a,b,u)=>a.map((v,i)=>lerp(v,b[i],u));
-function bview(id){const fr=frames(id);if(!fr)return bfig(id);const s=bst(id);
+function bview(id){if(S3[id])return view3(id);const fr=frames(id);if(!fr)return bfig(id);const s=bst(id);
  return `<div class="anim"><svg class="bfr" data-id="${id}" viewBox="0 0 200 155" role="img" aria-label="Sequência de posições"></svg></div><p class="bcap" data-id="${id}" aria-live="polite"></p>
  <div class="row"><button class="chip" data-b="fpl|${id}">${s.play?"Pausar":"Animar"}</button><button class="chip" data-b="fgo|${id}:-1">Anterior</button><button class="chip" data-b="fgo|${id}:1">Próximo</button></div>
  <div class="frames">${fr.map((f,i)=>`<button class="fth${!s.play&&s.i===i?" on":""}" data-b="fth|${id}:${i}" aria-label="Quadro ${i+1}"><svg viewBox="0 0 200 155">${frameSVG(f)}${f.x==="boneco"?`<rect x="108" y="126" width="80" height="16" rx="4" fill="#e5e5e5" opacity=".0"/>`:""}</svg><b>${i+1}</b></button>`).join("")}</div>`}
@@ -802,6 +865,56 @@ function bview(id){const fr=frames(id);if(!fr)return bfig(id);const s=bst(id);
  const pb=document.querySelector(`[data-b="fpl|${id}"]`);if(pb){const l=s.play?"Pausar":"Animar";if(pb.textContent!==l)pb.textContent=l}
  document.querySelectorAll(`[data-b^="fth|${id}:"]`).forEach((bt,i)=>bt.classList.toggle("on",!s.play&&s.i===i))
  });requestAnimationFrame(lp2)})(0);
+
+// ---------- editor de poses ----------
+const ED={id:"",i:0,w:"m",url:"",op:.5};
+const JN=["cabeça","ombro","cotovelo","mão","quadril","joelho","pé","cotovelo 2","mão 2","joelho 2","pé 2"];
+const edFr=()=>bj().poses[ED.id]||[];
+function fill(q){const o=q.map(v=>v?[v[0],v[1]]:null);for(let i=0;i<11;i++)if(!o[i]){const r=i>6?o[i-4]||o[i-1]:o[i-1]||[100,80];o[i]=[(r?r[0]:100)+(i>6?4:0),(r?r[1]:80)+(i>6?4:0)]}return o}
+function edInit(id){const L=bj();if(L.poses[id]&&L.poses[id].length)return;const fr=(FR[id]||frames(id)||[]).slice(0,12);if(!fr.length)return;
+ L.poses[id]=fr.map(f=>{const x=fpts(f);return{c:f.c,m:fill(x.m),o:x.o?fill(x.o):null}});save(true)}
+const edDefO=()=>[[176,132],[160,134],[148,138],[138,138],[112,134],[92,112],[82,140],[148,138],[138,138],[94,126],[96,140]];
+function edSVG(){const f=edFr()[ED.i];if(!f)return"";
+ let o=`<line x1="10" y1="145" x2="190" y2="145" stroke="#e5e5e5" stroke-width="4" stroke-linecap="round"/>`+(ED.url?`<image id="edimg" href="${ED.url}" x="0" y="0" width="200" height="155" preserveAspectRatio="xMidYMid meet" opacity="${ED.op}"/>`:"");
+ if(f.o)o+=draw(f.o,PO);o+=draw(f.m,PM);
+ [["m",f.m,"#111"],["o",f.o,"#888"]].forEach(([w,q,c])=>{if(!q)return;q.forEach((p,j)=>{o+=`<circle class="jt" data-w="${w}" data-j="${j}" cx="${p[0]}" cy="${p[1]}" r="${ED.w===w?7:4}" fill="${ED.w===w?"#fff":"none"}" stroke="${c}" stroke-width="2" style="touch-action:none;cursor:grab"/>`})});
+ return o}
+function bEditor(){const fr=edFr(),f=fr[ED.i],d=DRO.find(x=>x.id===ED.id);if(!f||!d)return `<p>Nada para editar.</p><button class="btn" data-b="sec|drills">Voltar</button>`;
+ return `<button class="chip" data-b="eback|1">Voltar ao drill</button><h2>${esc(d.n)}</h2><p class="muted">Quadro ${ED.i+1} de ${fr.length}. Arraste as bolinhas para posicionar a cabeça, os ombros, as mãos, o quadril, os joelhos e os pés. Opcional: coloque uma foto por baixo para decalcar.</p>
+ <div class="anim"><svg id="edsv" viewBox="0 0 200 155" style="touch-action:none" aria-label="Editor de pose">${edSVG()}</svg></div>
+ <div class="row">${bchip("ew","m","Eu",ED.w==="m")}${f.o?bchip("ew","o","Oponente",ED.w==="o"):""}<button class="chip" data-b="eopp|1">${f.o?"Tirar oponente":"Adicionar oponente"}</button></div>
+ <label class="edl">Legenda do quadro<input class="form" data-f="ecap" maxlength="140" value="${esc(f.c)}"></label>
+ <div class="row"><button class="chip" data-b="eg|-1">Quadro anterior</button><button class="chip" data-b="eg|1">Próximo quadro</button><button class="chip" data-b="eadd|1">Duplicar quadro</button><button class="chip" data-b="edel|1">Excluir quadro</button></div>
+ <label class="edl">Foto de referência (fica só no seu celular, não é salva)<input type="file" accept="image/*" data-f="eimg"></label>
+ <label class="edl">Transparência da foto<input type="range" min="0.1" max="1" step="0.05" value="${ED.op}" data-f="eimgop"></label>
+ <button class="chip" data-b="ereset|1">Restaurar quadros originais</button>
+ <p class="note">Ao terminar, volte ao drill: a sequência usa os seus quadros. Eles entram no backup em Copiar meus dados.</p>`}
+(function(){let drag=null;const pt=(ev,sv)=>{const r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,sc=Math.min(r.width/vb.width,r.height/vb.height),ox=(r.width-vb.width*sc)/2,oy=(r.height-vb.height*sc)/2;return[Math.round(Math.min(200,Math.max(0,(ev.clientX-r.left-ox)/sc))),Math.round(Math.min(155,Math.max(0,(ev.clientY-r.top-oy)/sc)))]};
+ document.addEventListener("pointerdown",ev=>{const sv=ev.target.closest&&ev.target.closest("#edsv");if(!sv)return;const f=edFr()[ED.i];if(!f)return;ev.preventDefault();const p=pt(ev,sv);let best=null;
+  [ED.w,ED.w==="m"?"o":"m"].forEach((w,k)=>{const q=f[w];if(!q)return;q.forEach((v,j)=>{const d=Math.hypot(v[0]-p[0],v[1]-p[1]);if(d<(k?10:20)&&(!best||d<best.d-(k?0:0)))if(!best||(best.k===1&&k===0)||d<best.d&&best.k===k)best={w,j,d,k}})});
+  if(!best)return;if(best.w!==ED.w){ED.w=best.w;render();return}drag={w:best.w,j:best.j,sv};try{sv.setPointerCapture(ev.pointerId)}catch(e){}});
+ document.addEventListener("pointermove",ev=>{if(!drag)return;const f=edFr()[ED.i];if(!f)return;const q=f[drag.w];if(!q)return;q[drag.j]=pt(ev,drag.sv);drag.sv.innerHTML=edSVG()});
+ const end=()=>{if(drag){drag=null;save(true)}};document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})();
+
+// ---------- visualizador 3D ----------
+const CAM3={};
+const cam3=id=>CAM3[id]||(CAM3[id]=Object.assign({},S3[id].cam,{c:S3[id].cam.c.slice()}));
+function view3(id){const fr=S3[id].frames,s=bst(id);
+ return `<canvas class="b3d" data-id="${id}" role="img" aria-label="Boneco 3D, arraste para girar a câmera"></canvas><p class="muted" style="margin:4px 0">Azul é você, branco é o oponente. Arraste na imagem para girar a câmera.</p><p class="bcap" data-id="${id}" aria-live="polite"></p>
+ <div class="row"><button class="chip" data-b="fpl|${id}">${s.play?"Pausar":"Animar"}</button><button class="chip" data-b="fgo|${id}:-1">Anterior</button><button class="chip" data-b="fgo|${id}:1">Próximo</button></div>
+ <div class="frames">${fr.map((f,i)=>`<button class="fth${!s.play&&s.i===i?" on":""}" data-b="fth|${id}:${i}" aria-label="Quadro ${i+1}"><canvas class="b3t" data-id="${id}" data-i="${i}"></canvas><b>${i+1}</b></button>`).join("")}</div>`}
+const figs3=(fa,fb,u)=>[{col:"white",f:mixF(fa.op,fb.op,u)},{col:"blue",f:mixF(fa.me,fb.me,u)}];
+(function lp3(ts){document.querySelectorAll("canvas.b3d").forEach(cv=>{const id=cv.dataset.id;if(!S3[id])return;const fr=S3[id].frames,n=fr.length,s=bst(id);let a,b,u,ci;
+ if(s.play){const pos=(ts/2800)%n;a=Math.floor(pos);const f2=pos-a;u=f2<.4?0:(f2-.4)/.6;u=u*u*(3-2*u);b=(a+1)%n;ci=u>.5?b:a}else{a=b=s.i;u=0;ci=s.i}
+ draw3(cv,figs3(fr[a],fr[b],u),cam3(id));
+ const cp=document.querySelector(`.bcap[data-id="${id}"]`);if(cp){const tx=`Passo ${ci+1} de ${n}: ${fr[ci].c}`;if(cp.textContent!==tx)cp.textContent=tx}
+ const pb=document.querySelector(`[data-b="fpl|${id}"]`);if(pb){const l=s.play?"Pausar":"Animar";if(pb.textContent!==l)pb.textContent=l}
+ document.querySelectorAll(`[data-b^="fth|${id}:"]`).forEach((bt,i)=>bt.classList.toggle("on",!s.play&&s.i===i))});
+ document.querySelectorAll("canvas.b3t:not([data-d])").forEach(cv=>{const id=cv.dataset.id;if(!S3[id])return;cv.dataset.d=1;const f=S3[id].frames[+cv.dataset.i];draw3(cv,figs3(f,f,0),Object.assign({},cam3(id),{d:cam3(id).d*1.05}))});
+ requestAnimationFrame(lp3)})(0);
+(function(){let dr=null;document.addEventListener("pointerdown",ev=>{const cv=ev.target.closest&&ev.target.closest("canvas.b3d");if(!cv)return;dr={cv,x:ev.clientX,y:ev.clientY};try{cv.setPointerCapture(ev.pointerId)}catch(e){}});
+ document.addEventListener("pointermove",ev=>{if(!dr)return;const c=cam3(dr.cv.dataset.id);c.yaw+=(ev.clientX-dr.x)*.01;c.pit=Math.min(1.2,Math.max(.05,c.pit+(ev.clientY-dr.y)*.006));dr.x=ev.clientX;dr.y=ev.clientY});
+ const e=()=>{dr=null};document.addEventListener("pointerup",e);document.addEventListener("pointercancel",e)})();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
